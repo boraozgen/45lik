@@ -37,6 +37,18 @@
   const raw = new URLSearchParams(location.search).get("k")
     || location.search.slice(1) || location.hash.slice(1);
   const no = (raw.match(/\d+/) || [""])[0].padStart(4, "0");
+  // open.spotify.com/track/ID -> spotify:track:ID, /search/q -> spotify:search:q
+  // Android gets an intent:// link that opens the app, or the web page if it's missing.
+  function appLink(url) {
+    const m = url.match(/^https:\/\/open\.spotify\.com\/(track|album|playlist|search)\/([^?#]+)/);
+    if (!m) return url;  // not Spotify (e.g. YouTube): leave as is
+    const uri = "spotify:" + m[1] + ":" + m[2];
+    if (/Android/i.test(navigator.userAgent)) {
+      return "intent://" + m[1] + "/" + m[2] + "#Intent;scheme=spotify;package=com.spotify.music;"
+        + "S.browser_fallback_url=" + encodeURIComponent(url) + ";end";
+    }
+    return uri;
+  }
   const msg = document.getElementById("msg");
   const play = document.getElementById("play");
 
@@ -49,13 +61,14 @@
       .then(cards => {
         const url = cards[no];
         if (!url) { msg.textContent = "Bu kart bulunamadı."; return; }
-        play.href = url;
+        const app = appLink(url);
+        play.href = app;
         msg.textContent = "Açılıyor…";
-        location.replace(url);  // straight to Spotify
-        // Fallback if the phone didn't hand off to Spotify (e.g. some in-app browsers)
+        location.href = app;  // straight to the Spotify app
+        // Fallback if the phone didn't hand off to the app (e.g. some in-app browsers)
         setTimeout(() => {
           play.hidden = false;
-          msg.textContent = "Açılmadıysa çal tuşuna bas.";
+          msg.innerHTML = 'Açılmadıysa çal tuşuna bas.<br><a href="' + url + '" style="color:#888">Tarayıcıda aç</a>';
         }, 1500);
       })
       .catch(() => { msg.textContent = "Kart listesi yüklenemedi."; });
