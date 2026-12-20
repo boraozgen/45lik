@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>45'lik</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 28px;
+    background: #111; color: #fff; text-align: center; padding: 24px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  h1 { margin: 0; color: #ffcc00; letter-spacing: .12em; font-size: 22px; }
+  #no { font-size: 15px; color: #999; font-variant-numeric: tabular-nums; }
+  #play {
+    width: 180px; height: 180px; border-radius: 50%; border: 0;
+    background: #ffcc00; color: #111; font-size: 72px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; padding-left: 12px;
+    text-decoration: none; box-shadow: 0 0 0 10px rgba(255, 204, 0, .15);
+  }
+  #play:active { transform: scale(.96); }
+  #play[hidden] { display: none; }
+  p { margin: 0; color: #bbb; max-width: 320px; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <h1>45'LİK</h1>
+  <div id="no"></div>
+  <a id="play" hidden aria-label="Şarkıyı çal">▶</a>
+  <p id="msg">Yükleniyor…</p>
+<script>
+  // Card number comes from the QR: https://…/?0015  (also accepts #0015 or ?k=0015)
+  const raw = new URLSearchParams(location.search).get("k")
+    || location.search.slice(1) || location.hash.slice(1);
+  const no = (raw.match(/\d+/) || [""])[0].padStart(4, "0");
+  const msg = document.getElementById("msg");
+  const play = document.getElementById("play");
+
+  if (!raw) {
+    msg.textContent = "Bir kartın QR kodunu okut.";
+  } else {
+    document.getElementById("no").textContent = "Kart " + no;
+    fetch("kartlar.json", { cache: "no-cache" })
+      .then(r => r.json())
+      .then(cards => {
+        const url = cards[no];
+        if (!url) { msg.textContent = "Bu kart bulunamadı."; return; }
+        play.href = url;
+        msg.textContent = "Açılıyor…";
+        location.replace(url);  // straight to Spotify
+        // Fallback if the phone didn't hand off to Spotify (e.g. some in-app browsers)
+        setTimeout(() => {
+          play.hidden = false;
+          msg.textContent = "Açılmadıysa çal tuşuna bas.";
+        }, 1500);
+      })
+      .catch(() => { msg.textContent = "Kart listesi yüklenemedi."; });
+  }
+</script>
+</body>
+</html>
