@@ -35,9 +35,14 @@ EDITION_CODE = "tr"
 VERSION = "1.0"
 
 HERE = Path(__file__).parent
-FONT_DIR = "/usr/share/fonts/truetype/dejavu/"
-pdfmetrics.registerFont(TTFont("Sans", FONT_DIR + "DejaVuSans.ttf"))
-pdfmetrics.registerFont(TTFont("SansBold", FONT_DIR + "DejaVuSans-Bold.ttf"))
+FONT_DIR = HERE / "fonts"  # Google Fonts, SIL Open Font License (see fonts/OFL-*.txt)
+for name, file in {
+    "Display": "BebasNeue-Regular.ttf",           # logo + year
+    "Artist": "BarlowCondensed-Bold.ttf",
+    "Title": "BarlowCondensed-MediumItalic.ttf",
+    "Small": "BarlowCondensed-Medium.ttf",
+}.items():
+    pdfmetrics.registerFont(TTFont(name, str(FONT_DIR / file)))
 
 CARD = 6.5 * cm
 COLS, ROWS = 3, 4
@@ -112,6 +117,16 @@ def draw_cut_lines(c):
         c.line(MX, y, PW - MX, y)
 
 
+def fit_lines(c, text, font, max_size, min_size, max_width, max_lines=2):
+    """Largest size (down to min_size) at which text wraps into max_lines."""
+    size = max_size
+    while True:
+        lines = wrap(c, text, font, size, max_width)
+        if len(lines) <= max_lines or size <= min_size:
+            return size, lines[:max_lines]
+        size -= 0.5
+
+
 def draw_front(c, x, y, row):
     c.setFillColor("#111111")
     c.rect(x, y, CARD, CARD, stroke=0, fill=1)
@@ -119,12 +134,12 @@ def draw_front(c, x, y, row):
     c.setFillColor("white")
     c.roundRect(x + (CARD - qs) / 2 - 4, y + CARD * 0.22 - 4, qs + 8, qs + 8, 6, stroke=0, fill=1)
     c.drawImage(qr_image(qr_data(row)), x + (CARD - qs) / 2, y + CARD * 0.22, qs, qs)
-    c.setFont("SansBold", 11)
+    c.setFont("Display", 20)
     c.setFillColor("#ffcc00")
-    c.drawCentredString(x + CARD / 2, y + CARD * 0.10, GAME)
-    c.setFont("Sans", 5.5)
+    c.drawCentredString(x + CARD / 2, y + CARD * 0.085, GAME)
+    c.setFont("Small", 7)
     c.setFillColor("#999999")
-    c.drawCentredString(x + CARD / 2, y + CARD * 0.045, f"{EDITION.upper()}  ·  v{VERSION}")
+    c.drawCentredString(x + CARD / 2, y + CARD * 0.03, f"{EDITION.upper()}  ·  v{VERSION}")
 
 
 def draw_back(c, x, y, row):
@@ -135,29 +150,29 @@ def draw_back(c, x, y, row):
     c.setFillColor("white")
     pad = 0.4 * cm
     w = CARD - 2 * pad
+    cx = x + CARD / 2
     # artist (top)
-    size = 11
-    lines = wrap(c, row["sanatci"], "SansBold", size, w)[:2]
-    ty = y + CARD - pad - size
-    c.setFont("SansBold", size)
+    size, lines = fit_lines(c, row["sanatci"], "Artist", 17, 12, w)
+    lead = size * 1.05
+    ty = y + CARD - pad - size * 0.8
+    c.setFont("Artist", size)
     for ln in lines:
-        c.drawCentredString(x + CARD / 2, ty, ln)
-        ty -= size + 2
+        c.drawCentredString(cx, ty, ln)
+        ty -= lead
     # year (middle)
-    c.setFont("SansBold", 44)
-    c.drawCentredString(x + CARD / 2, y + CARD / 2 - 15, str(year))
-    # title (bottom, italic-ish via regular font)
-    size = 11
-    lines = wrap(c, row["sarki"], "Sans", size, w)[:2]
-    ty = y + pad + (len(lines) - 1) * (size + 2)
-    c.setFont("Sans", size)
+    c.setFont("Display", 66)
+    c.drawCentredString(cx, y + CARD / 2 - 22, str(year))
+    # title (bottom, italic)
+    size, lines = fit_lines(c, row["sarki"], "Title", 17, 12, w)
+    lead = size * 1.05
+    ty = y + pad + size * 0.25 + (len(lines) - 1) * lead
+    c.setFont("Title", size)
     for ln in lines:
-        c.drawCentredString(x + CARD / 2, ty, ln)
-        ty -= size + 2
+        c.drawCentredString(cx, ty, ln)
+        ty -= lead
     # card number (small, bottom right)
-    c.setFont("Sans", 6)
-    c.setFillColor("#ffffff")
-    c.drawRightString(x + CARD - 4, y + 4, f"{EDITION_CODE.upper()}-{row['no']}")
+    c.setFont("Small", 6)
+    c.drawRightString(x + CARD - 4, y + 3, f"{EDITION_CODE.upper()}-{row['no']}")
 
 
 def main():
