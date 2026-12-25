@@ -1,8 +1,8 @@
-# 45lik
+# Soundcheck
 
-Site for 45'lik, a homemade Turkish music timeline card game.
+Site for Soundcheck, a homemade music timeline card game. Each edition (e.g. `tr` = Türkçe) has its own card list in `cards/<code>.json`.
 
-Each card's QR code points to `https://boraozgen.github.io/45lik/?NNNN`.
-`index.html` looks the card number up in `kartlar.json` and opens the song.
+Each card's QR code points to `https://boraozgen.github.io/45lik/?trNNNN` (edition code + card number; a bare number means `tr`).
+`index.html` looks the card up in `cards/<code>.json` and opens the song.
 
-To change a song's link, edit `kartlar.json`. Printed cards keep working.
+To change a song's link, edit the edition's JSON file. Printed cards keep working.

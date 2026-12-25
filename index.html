@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>45'lik</title>
+<title>Soundcheck</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -28,15 +28,28 @@
 </style>
 </head>
 <body>
-  <h1>45'LİK</h1>
+  <h1>SOUNDCHECK</h1>
   <div id="no"></div>
-  <a id="play" hidden aria-label="Şarkıyı çal">▶</a>
-  <p id="msg">Yükleniyor…</p>
+  <a id="play" hidden aria-label="Play">▶</a>
+  <p id="msg">…</p>
 <script>
-  // Card number comes from the QR: https://…/?0015  (also accepts #0015 or ?k=0015)
+  // The QR holds edition + card number: https://…/?tr0015  (also #tr0015, ?k=tr0015).
+  // A bare number (?0015) means the Turkish edition. Each edition has cards/<code>.json.
   const raw = new URLSearchParams(location.search).get("k")
     || location.search.slice(1) || location.hash.slice(1);
-  const no = (raw.match(/\d+/) || [""])[0].padStart(4, "0");
+  const m0 = raw.match(/^([a-z]*)-?(\d+)/i) || [];
+  const ed = (m0[1] || "tr").toLowerCase();
+  const no = m0[2] ? m0[2].padStart(4, "0") : "";
+  const EDITIONS = {
+    tr: { name: "Türkçe", lang: "tr", card: "Kart", scan: "Bir kartın QR kodunu okut.",
+          notFound: "Bu kart bulunamadı.", loadErr: "Kart listesi yüklenemedi.", opening: "Açılıyor…",
+          fallback: "Açılmadıysa çal tuşuna bas.", browser: "Tarayıcıda aç", play: "Şarkıyı çal" },
+  };
+  const EN = { name: ed.toUpperCase(), lang: "en", card: "Card", scan: "Scan a card's QR code.",
+          notFound: "Card not found.", loadErr: "Couldn't load the card list.", opening: "Opening…",
+          fallback: "Didn't open? Tap play.", browser: "Open in browser", play: "Play song" };
+  const T = EDITIONS[ed] || EN;
+  document.documentElement.lang = T.lang;
   // open.spotify.com/track/ID -> spotify:track:ID, /search/q -> spotify:search:q
   // Android gets an intent:// link that opens the app, or the web page if it's missing.
   function appLink(url) {
@@ -52,26 +65,27 @@
   const msg = document.getElementById("msg");
   const play = document.getElementById("play");
 
-  if (!raw) {
-    msg.textContent = "Bir kartın QR kodunu okut.";
+  play.setAttribute("aria-label", T.play);
+  if (!no) {
+    msg.textContent = T.scan;
   } else {
-    document.getElementById("no").textContent = "Kart " + no;
-    fetch("kartlar.json", { cache: "no-cache" })
+    document.getElementById("no").textContent = T.name + " · " + T.card + " " + no;
+    fetch("cards/" + ed + ".json", { cache: "no-cache" })
       .then(r => r.json())
       .then(cards => {
         const url = cards[no];
-        if (!url) { msg.textContent = "Bu kart bulunamadı."; return; }
+        if (!url) { msg.textContent = T.notFound; return; }
         const app = appLink(url);
         play.href = app;
-        msg.textContent = "Açılıyor…";
+        msg.textContent = T.opening;
         location.href = app;  // straight to the Spotify app
         // Fallback if the phone didn't hand off to the app (e.g. some in-app browsers)
         setTimeout(() => {
           play.hidden = false;
-          msg.innerHTML = 'Açılmadıysa çal tuşuna bas.<br><a href="' + url + '" style="color:#888">Tarayıcıda aç</a>';
+          msg.innerHTML = T.fallback + '<br><a href="' + url + '" style="color:#888">' + T.browser + '</a>';
         }, 1500);
       })
-      .catch(() => { msg.textContent = "Kart listesi yüklenemedi."; });
+      .catch(() => { msg.textContent = T.loadErr; });
   }
 </script>
 </body>
