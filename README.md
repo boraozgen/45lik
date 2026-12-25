@@ -6,3 +6,17 @@ Each card's QR code points to `https://soundcheck.ozgen.me/?trNNNN` (edition cod
 `index.html` looks the card up in `cards/<code>.json` and opens the song.
 
 To change a song's link, edit the edition's JSON file. Printed cards keep working.
+
+## Making cards (`tools/`)
+
+- `sarkilar.csv`: the song list (`no,yil,sanatci,sarki,link`). Card numbers are permanent: add new songs at the end (0046, 0047, …) and never reuse a number.
+- `spotify_eslestir.py`: fills empty `link` cells with the exact Spotify track and writes `eslesme_raporu.csv` to check years and matches. Needs Spotify API credentials (client credentials flow).
+- `kartlari_olustur.py`: writes the printable PDF (`tools/soundcheck-<edition>-v<version>.pdf`) and `cards/<edition>.json`. Game name, edition, edition code, version and site address are set at the top of the script.
+
+```
+pip install -r tools/requirements.txt
+python3 tools/spotify_eslestir.py
+python3 tools/kartlari_olustur.py
+```
+
+Print double-sided, flip on long edge, and cut along the grey lines. Commit and push `cards/<edition>.json` after any change.
