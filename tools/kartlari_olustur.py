@@ -14,7 +14,7 @@ If the 'link' column is empty, the song opens as a Spotify search.
 Paste an exact Spotify/YouTube link there to play precisely that track,
 rerun this script, then commit and push cards/<edition>.json.
 """
-import csv, io, json, sys, urllib.parse
+import csv, io, json, random, sys, urllib.parse
 from pathlib import Path
 import qrcode
 from reportlab.lib.pagesizes import A4
@@ -32,7 +32,7 @@ BASE_URL = "https://soundcheck.ozgen.me/"
 GAME = "SOUNDCHECK"
 EDITION = "Türkçe"
 EDITION_CODE = "tr"
-VERSION = "1.0"
+VERSION = "1.1"
 
 HERE = Path(__file__).parent
 FONT_DIR = HERE.parent / "fonts"  # Google Fonts, SIL Open Font License (see ../fonts/OFL-*.txt)
@@ -51,11 +51,17 @@ PW, PH = A4
 MX = (PW - COLS * CARD) / 2
 MY = (PH - ROWS * CARD) / 2
 
-# One colour per decade (back side)
-DECADE_COLORS = {
-    1960: "#6d4c41", 1970: "#e65100", 1980: "#ad1457", 1990: "#6a1b9a",
-    2000: "#1565c0", 2010: "#00838f", 2020: "#2e7d32",
-}
+# Back colours are mixed, not tied to the year. Each card's colour depends only on
+# its number (fixed seed), and no card matches its left or upper neighbour on the sheet.
+PALETTE = ["#e65100", "#ad1457", "#6a1b9a", "#1565c0", "#00838f", "#2e7d32", "#c62828", "#6d4c41"]
+
+
+def card_colors(n, seed=11):
+    rng, out = random.Random(seed), []
+    for i in range(n):
+        avoid = {out[i - 1] if i % COLS else None, out[i - COLS] if i % PER_PAGE >= COLS else None}
+        out.append(rng.choice([c for c in PALETTE if c not in avoid]))
+    return out
 
 
 def link_for(row):
@@ -142,9 +148,8 @@ def draw_front(c, x, y, row):
     c.drawCentredString(x + CARD / 2, y + CARD * 0.03, f"{EDITION.upper()}  ·  v{VERSION}")
 
 
-def draw_back(c, x, y, row):
+def draw_back(c, x, y, row, color):
     year = int(row["yil"])
-    color = DECADE_COLORS.get(year // 10 * 10, "#444444")
     c.setFillColor(color)
     c.rect(x, y, CARD, CARD, stroke=0, fill=1)
     c.setFillColor("white")
@@ -182,6 +187,7 @@ def main():
         rows = [r for r in csv.DictReader(f) if r.get("yil", "").strip()]
     c = canvas.Canvas(str(out), pagesize=A4)
     c.setTitle(f"Soundcheck – {EDITION} v{VERSION}")
+    colors = card_colors(len(rows))
     for start in range(0, len(rows), PER_PAGE):
         chunk = rows[start:start + PER_PAGE]
         for i, r in enumerate(chunk):
@@ -189,7 +195,7 @@ def main():
         draw_cut_lines(c)
         c.showPage()
         for i, r in enumerate(chunk):
-            draw_back(c, *cell_xy(i, mirror=True), r)
+            draw_back(c, *cell_xy(i, mirror=True), r, colors[start + i])
         draw_cut_lines(c)
         c.showPage()
     c.save()
