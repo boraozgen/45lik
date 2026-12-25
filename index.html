@@ -5,26 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Soundcheck</title>
+<link rel="preload" href="fonts/BebasNeue-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <style>
+  @font-face { font-family: "Bebas Neue"; src: url(fonts/BebasNeue-Regular.ttf) format("truetype"); font-display: swap; }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 500; src: url(fonts/BarlowCondensed-Medium.ttf) format("truetype"); font-display: swap; }
+  @font-face { font-family: "Barlow Condensed"; font-weight: 700; src: url(fonts/BarlowCondensed-Bold.ttf) format("truetype"); font-display: swap; }
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
   body {
     margin: 0; min-height: 100vh; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 28px;
     background: #111; color: #fff; text-align: center; padding: 24px;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: "Barlow Condensed", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 500;
   }
-  h1 { margin: 0; color: #ffcc00; letter-spacing: .12em; font-size: 22px; }
-  #no { font-size: 15px; color: #999; font-variant-numeric: tabular-nums; }
+  h1 { margin: 0; color: #ffcc00; font-family: "Bebas Neue", sans-serif; font-weight: 400; letter-spacing: .06em; font-size: 48px; line-height: 1; }
+  #no { font-size: 18px; color: #999; letter-spacing: .04em; text-transform: uppercase; }
   #play {
     width: 180px; height: 180px; border-radius: 50%; border: 0;
-    background: #ffcc00; color: #111; font-size: 72px; cursor: pointer;
+    background: #ffcc00; color: #111; font-size: 72px; cursor: pointer; font-family: system-ui, sans-serif;
     display: flex; align-items: center; justify-content: center; padding-left: 12px;
     text-decoration: none; box-shadow: 0 0 0 10px rgba(255, 204, 0, .15);
   }
   #play:active { transform: scale(.96); }
   #play[hidden] { display: none; }
-  p { margin: 0; color: #bbb; max-width: 320px; line-height: 1.5; }
+  p { margin: 0; color: #bbb; max-width: 320px; line-height: 1.4; font-size: 19px; }
 </style>
 </head>
 <body>

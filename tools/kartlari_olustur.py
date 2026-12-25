@@ -35,7 +35,7 @@ EDITION_CODE = "tr"
 VERSION = "1.0"
 
 HERE = Path(__file__).parent
-FONT_DIR = HERE / "fonts"  # Google Fonts, SIL Open Font License (see fonts/OFL-*.txt)
+FONT_DIR = HERE.parent / "fonts"  # Google Fonts, SIL Open Font License (see ../fonts/OFL-*.txt)
 for name, file in {
     "Display": "BebasNeue-Regular.ttf",           # logo + year
     "Artist": "BarlowCondensed-Bold.ttf",
